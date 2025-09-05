@@ -1,6 +1,26 @@
 import { useEffect } from 'react'
 
-export const Esfera = () => {
+export interface SphereConfig {
+  color: string;
+  size: number;
+  duration: number;
+  direction: 'normal' | 'reverse';
+  blendMode: 'plus-lighter' | 'lighten';
+}
+
+interface EsferaProps {
+  config?: SphereConfig[];
+  isPulsing?: boolean;
+}
+
+const defaultConfig: SphereConfig[] = [
+  { color: '#fbad04', size: 159, duration: 2.5, direction: 'normal', blendMode: 'plus-lighter' },
+  { color: '#03a1d9', size: 156, duration: 5, direction: 'reverse', blendMode: 'lighten' },
+  { color: '#f7036d', size: 157, duration: 7.5, direction: 'normal', blendMode: 'lighten' },
+  { color: '#93ff16', size: 160, duration: 10, direction: 'reverse', blendMode: 'lighten' },
+];
+
+export const Esfera = ({ config = defaultConfig, isPulsing }: EsferaProps) => {
   useEffect(() => {
     // Añadir la animación keyframe al documento
     const styleSheet = document.createElement('style')
@@ -18,19 +38,20 @@ export const Esfera = () => {
   }, [])
 
   return (
-    <div className="relative w-[150px] h-[150px]">
-      <span 
-        className="absolute rounded-full origin-[50px] animate-[animate_2.5s_linear_infinite] mix-blend-plus-lighter blur-[6px] bg-[#fbad04] h-[159px] w-[159px]"
-      ></span>
-      <span 
-        className="absolute rounded-full origin-[50px] animate-[animate_5s_linear_infinite_reverse] mix-blend-lighten blur-[6px] bg-[#03a1d9] h-[156px] w-[156px]"
-      ></span>
-      <span 
-        className="absolute rounded-full origin-[50px] animate-[animate_7.5s_linear_infinite] mix-blend-lighten blur-[6px] bg-[#f7036d] h-[157px] w-[157px]"
-      ></span>
-      <span 
-        className="absolute rounded-full origin-[50px] animate-[animate_10s_linear_infinite_reverse] mix-blend-lighten blur-[6px] bg-[#93ff16] h-[160px] w-[160px]"
-      ></span>
+    <div className={`relative w-[100px] h-[100px] ${isPulsing ? 'animate-pulse' : ''}`}>
+      {config.map((sphere, index) => (
+        <span 
+          key={index}
+          className="absolute rounded-full origin-[50px] blur-[6px]"
+          style={{
+            animation: `animate ${sphere.duration}s linear infinite ${sphere.direction}`,
+            mixBlendMode: sphere.blendMode,
+            backgroundColor: sphere.color,
+            height: `${sphere.size}px`,
+            width: `${sphere.size}px`,
+          }}
+        ></span>
+      ))}
     </div>
   )
 }

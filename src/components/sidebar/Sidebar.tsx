@@ -1,16 +1,27 @@
 import { useState, useEffect, useRef } from 'react';
+import { Switch } from './Switch';
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  onIaTalk: (isTalking: boolean) => void;
+  onEmotionChange: (emotion: 'fastidiada' | 'alegria', isActive: boolean) => void;
+  isIaTalking: boolean;
+  currentEmotion: 'fastidiada' | 'alegria' | null;
 }
 
-export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
+export const Sidebar = ({ 
+  isOpen, 
+  onClose, 
+  onIaTalk, 
+  onEmotionChange,
+  isIaTalking,
+  currentEmotion
+}: SidebarProps) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
-  // Mínima distancia de swipe requerida (en px)
   const minSwipeDistance = 50;
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -33,7 +44,6 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     }
   };
 
-  // Cerrar sidebar al hacer clic fuera de él
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node) && isOpen) {
@@ -70,18 +80,32 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
         </div>
         
         <nav>
-          <ul className="space-y-2">
+          <ul className="space-y-4">
             <li>
-              <a href="#" className="block py-2 px-4 rounded hover:bg-gray-700 transition-colors">Inicio</a>
+              <button
+                onClick={() => onIaTalk(!isIaTalking)}
+                className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium ${isIaTalking ? 'bg-blue-600' : 'bg-gray-700'} hover:bg-blue-500`}
+              >
+                IA Habla
+              </button>
             </li>
-            <li>
-              <a href="#" className="block py-2 px-4 rounded hover:bg-gray-700 transition-colors">Perfil</a>
-            </li>
-            <li>
-              <a href="#" className="block py-2 px-4 rounded hover:bg-gray-700 transition-colors">Configuración</a>
-            </li>
-            <li>
-              <a href="#" className="block py-2 px-4 rounded hover:bg-gray-700 transition-colors">Ayuda</a>
+            
+            <li className="pt-4">
+              <h3 className="text-gray-400 text-sm font-semibold mb-2">Emociones</h3>
+              <ul className="space-y-2">
+                <Switch 
+                  label="Fastidiada"
+                  isChecked={currentEmotion === 'fastidiada'}
+                  onChange={(isChecked) => onEmotionChange('fastidiada', isChecked)}
+                  disabled={isIaTalking || (currentEmotion !== null && currentEmotion !== 'fastidiada')}
+                />
+                <Switch 
+                  label="Alegría"
+                  isChecked={currentEmotion === 'alegria'}
+                  onChange={(isChecked) => onEmotionChange('alegria', isChecked)}
+                  disabled={isIaTalking || (currentEmotion !== null && currentEmotion !== 'alegria')}
+                />
+              </ul>
             </li>
           </ul>
         </nav>
