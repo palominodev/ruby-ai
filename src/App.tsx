@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Esfera } from "./components/esfera/Esfera";
 import { Sidebar } from "./components/sidebar/Sidebar";
 import { SidebarToggle } from "./components/sidebar/SidebarToggle";
+import { useVoiceRecognition } from './hook/useVoiceRecognition';
 
 type Sphere = {
   color: string;
@@ -44,6 +45,21 @@ function App() {
   const [sphereConfig, setSphereConfig] = useState(sphereConfigs.default);
   const [emotion, setEmotion] = useState<'fastidiada' | 'alegria' | null>(null);
 
+  // Aquí usamos el hook de voz
+  const { isListening, startListening, stopListening } = useVoiceRecognition({
+    onSpeechStart: () => handleIaTalk(true),
+    onSpeechEnd: () => handleIaTalk(false),
+    onResult: (text) => {
+      console.log("🎤 Texto detectado:", text);
+
+      // Detectar emociones simples por palabras clave
+      if (text.includes("alegría")) {
+        handleEmotionChange("alegria", true);
+      } else if (text.includes("fastidiada")) {
+        handleEmotionChange("fastidiada", true);
+      }
+    },
+  });
 
   const handleOpenSidebar = () => setSidebarOpen(true);
   const handleCloseSidebar = () => setSidebarOpen(false);
@@ -51,13 +67,12 @@ function App() {
   const handleIaTalk = (isTalking: boolean) => {
     setIsPulsing(isTalking);
     if (isTalking) {
-      // Al hablar, la velocidad aumenta
-      const talkingConfig = (emotion ? sphereConfigs[emotion] : sphereConfigs.default).map(s => ({ ...s, duration: s.duration / 2 }));
+      const talkingConfig = (emotion ? sphereConfigs[emotion] : sphereConfigs.default)
+        .map(s => ({ ...s, duration: s.duration / 3 }));
       setSphereConfig(talkingConfig);
     } else {
-      // Al dejar de hablar, vuelve a la normalidad
       setSphereConfig(emotion ? sphereConfigs[emotion] : sphereConfigs.default);
-      setEmotion(null); // Resetea la emoción
+      setEmotion(null);
     }
   };
 
@@ -70,7 +85,6 @@ function App() {
       setSphereConfig(sphereConfigs.default);
     }
   };
-
 
   return (
     <div className="relative h-screen bg-black overflow-hidden">
@@ -85,8 +99,26 @@ function App() {
       
       <SidebarToggle onOpen={handleOpenSidebar} />
       
-      <div className="flex justify-center items-center h-full">
+      <div className="flex flex-col justify-center items-center h-full gap-4">
         <Esfera config={sphereConfig} isPulsing={isPulsing} />
+
+        {/* Botones de control del micrófono */}
+        <div className="flex gap-50">
+          <button 
+            onClick={startListening} 
+            disabled={isListening}
+            className="px-4 py-2 bg-green-600 text-white rounded cursor-pointer"
+          >
+            🎤 Iniciar
+          </button>
+          <button 
+            onClick={stopListening} 
+            disabled={!isListening}
+            className="px-4 py-2 bg-red-600 text-white rounded cursor-pointer"
+          >
+            ⏹️ Detener
+          </button>
+        </div>
       </div>
     </div>
   )
