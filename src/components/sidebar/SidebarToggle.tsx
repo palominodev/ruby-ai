@@ -11,25 +11,25 @@ export const SidebarToggle = ({ onOpen }: SidebarToggleProps) => {
   // Mínima distancia de swipe requerida (en px)
   const minSwipeDistance = 50;
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.targetTouches[0].clientX);
-    setTouchEnd(null);
-  };
+  // const handleTouchStart = (e: React.TouchEvent) => {
+  //   setTouchStart(e.targetTouches[0].clientX);
+  //   setTouchEnd(null);
+  // };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
+  // const handleTouchMove = (e: React.TouchEvent) => {
+  //   setTouchEnd(e.targetTouches[0].clientX);
+  // };
 
-  const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
+  // const handleTouchEnd = () => {
+  //   if (!touchStart || !touchEnd) return;
     
-    const distance = touchEnd - touchStart;
-    const isRightSwipe = distance > minSwipeDistance;
+  //   const distance = touchEnd - touchStart;
+  //   const isRightSwipe = distance > minSwipeDistance;
     
-    if (isRightSwipe) {
-      onOpen();
-    }
-  };
+  //   if (isRightSwipe) {
+  //     onOpen();
+  //   }
+  // };
 
   // Añadir detector de eventos touch a todo el documento
   useEffect(() => {
