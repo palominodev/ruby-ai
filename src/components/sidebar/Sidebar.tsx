@@ -8,6 +8,9 @@ interface SidebarProps {
   onEmotionChange: (emotion: 'fastidiada' | 'alegria', isActive: boolean) => void;
   isIaTalking: boolean;
   currentEmotion: 'fastidiada' | 'alegria' | null;
+  isListening: boolean;
+  startListening: () => void;
+  stopListening: () => void;
 }
 
 export const Sidebar = ({ 
@@ -16,7 +19,10 @@ export const Sidebar = ({
   onIaTalk, 
   onEmotionChange,
   isIaTalking,
-  currentEmotion
+  currentEmotion,
+  isListening,
+  startListening,
+  stopListening
 }: SidebarProps) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -88,6 +94,26 @@ export const Sidebar = ({
               >
                 IA Habla
               </button>
+            </li>
+
+            <li className="pt-4">
+              <h3 className="text-gray-400 text-sm font-semibold mb-2">Micrófono</h3>
+              <div className="flex gap-2">
+                <button 
+                  onClick={startListening} 
+                  disabled={isListening}
+                  className="px-4 py-2 bg-green-600 text-white rounded cursor-pointer disabled:bg-gray-500"
+                >
+                  🎤 Iniciar
+                </button>
+                <button 
+                  onClick={stopListening} 
+                  disabled={!isListening}
+                  className="px-4 py-2 bg-red-600 text-white rounded cursor-pointer disabled:bg-gray-500"
+                >
+                  ⏹️ Detener
+                </button>
+              </div>
             </li>
             
             <li className="pt-4">

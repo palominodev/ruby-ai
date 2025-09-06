@@ -95,30 +95,15 @@ function App() {
         onEmotionChange={handleEmotionChange}
         isIaTalking={isPulsing}
         currentEmotion={emotion}
+        isListening={isListening}
+        startListening={startListening}
+        stopListening={stopListening}
       />
       
       <SidebarToggle onOpen={handleOpenSidebar} />
       
       <div className="flex flex-col justify-center items-center h-full gap-4">
         <Esfera config={sphereConfig} isPulsing={isPulsing} />
-
-        {/* Botones de control del micrófono */}
-        <div className="flex gap-50">
-          <button 
-            onClick={startListening} 
-            disabled={isListening}
-            className="px-4 py-2 bg-green-600 text-white rounded cursor-pointer"
-          >
-            🎤 Iniciar
-          </button>
-          <button 
-            onClick={stopListening} 
-            disabled={!isListening}
-            className="px-4 py-2 bg-red-600 text-white rounded cursor-pointer"
-          >
-            ⏹️ Detener
-          </button>
-        </div>
       </div>
     </div>
   )
